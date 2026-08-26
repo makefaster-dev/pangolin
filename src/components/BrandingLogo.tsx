@@ -2,9 +2,7 @@
 
 import { useEnvContext } from "@app/hooks/useEnvContext";
 import { useLicenseStatusContext } from "@app/hooks/useLicenseStatusContext";
-import { useTheme } from "next-themes";
 import Image from "next/image";
-import { useEffect, useState } from "react";
 
 type BrandingLogoProps = {
     logoPath?: string | null;
@@ -14,50 +12,49 @@ type BrandingLogoProps = {
 
 export default function BrandingLogo(props: BrandingLogoProps) {
     const { env } = useEnvContext();
-    const { theme } = useTheme();
     const { isUnlocked } = useLicenseStatusContext();
-    const [path, setPath] = useState<string>(""); // Default logo path
-
-    useEffect(() => {
-        function getPath() {
-            let lightOrDark = theme;
-
-            if (theme === "system" || !theme) {
-                lightOrDark = window.matchMedia("(prefers-color-scheme: dark)")
-                    .matches
-                    ? "dark"
-                    : "light";
-            }
-
-            if (lightOrDark === "light") {
-                if (isUnlocked() && env.branding.logo?.lightPath) {
-                    return env.branding.logo.lightPath;
-                }
-                return "/logo/word_mark_black.png";
-            }
-
-            if (isUnlocked() && env.branding.logo?.darkPath) {
-                return env.branding.logo.darkPath;
-            }
-            return "/logo/word_mark_white.png";
-        }
-
-        setPath(props.logoPath ?? getPath());
-    }, [theme, env, props.logoPath]);
 
     // we use `img` tag here because the `logoPath` could be any URL
     // and next.js `Image` component only accepts a restricted number of domains
-    const Component = props.logoPath ? "img" : Image;
-    const isNextImage = Component === Image;
-
-    return (
-        path && (
-            <Component
-                src={path}
+    if (props.logoPath) {
+        return (
+            <img
+                src={props.logoPath}
                 alt="Logo"
                 width={props.width}
                 height={props.height}
             />
-        )
+        );
+    }
+
+    const lightPath =
+        (isUnlocked() && env.branding.logo?.lightPath) ||
+        "/logo/word_mark_black.png";
+    const darkPath =
+        (isUnlocked() && env.branding.logo?.darkPath) ||
+        "/logo/word_mark_white.png";
+
+    // Render both theme variants from the server so the logo paints straight
+    // from the HTML instead of waiting for hydration to pick a theme; CSS
+    // (the `dark` class set before first paint) decides which one shows.
+    return (
+        <>
+            <Image
+                src={lightPath}
+                alt="Logo"
+                width={props.width}
+                height={props.height}
+                loading="eager"
+                className="dark:hidden"
+            />
+            <Image
+                src={darkPath}
+                alt="Logo"
+                width={props.width}
+                height={props.height}
+                loading="eager"
+                className="hidden dark:block"
+            />
+        </>
     );
 }

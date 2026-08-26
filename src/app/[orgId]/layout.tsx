@@ -1,5 +1,8 @@
 import { formatAxiosError, internal } from "@app/lib/api";
 import { authCookieHeader } from "@app/lib/api/cookies";
+// The root layout only ships the public routes' translation entries to the
+// client; this segment re-provides the full catalog for its client components.
+import { NextIntlClientProvider } from "next-intl";
 import { verifySession } from "@app/lib/auth/verifySession";
 import {
     CheckOrgUserAccessResponse,
@@ -78,16 +81,18 @@ export default async function OrgLayout(props: {
     if (!accessRes?.allowed) {
         // For non-admin users, show the member resources portal
         return (
-            <UserProvider user={user}>
-                <ApplyInternalRedirect orgId={orgId} />
-                <Layout orgId={orgId} navItems={[]} orgs={orgs}>
-                    <OrgPolicyResult
-                        orgId={orgId}
-                        userId={user.userId}
-                        accessRes={accessRes}
-                    />
-                </Layout>
-            </UserProvider>
+            <NextIntlClientProvider>
+                <UserProvider user={user}>
+                    <ApplyInternalRedirect orgId={orgId} />
+                    <Layout orgId={orgId} navItems={[]} orgs={orgs}>
+                        <OrgPolicyResult
+                            orgId={orgId}
+                            userId={user.userId}
+                            accessRes={accessRes}
+                        />
+                    </Layout>
+                </UserProvider>
+            </NextIntlClientProvider>
         );
     }
 
@@ -109,21 +114,23 @@ export default async function OrgLayout(props: {
     }
 
     return (
-        <SubscriptionStatusProvider
-            subscriptionStatus={subscriptionStatus}
-            env={env.app.environment}
-            sandbox_mode={env.app.sandbox_mode}
-        >
-            <ApplyInternalRedirect orgId={orgId} />
-            {props.children}
-            {build === "saas" && (
-                <SubscriptionViolation
-                    canViewBilling={canViewPrimaryBilling}
-                    billingHref={primaryOrgBillingHref}
-                />
-            )}
+        <NextIntlClientProvider>
+            <SubscriptionStatusProvider
+                subscriptionStatus={subscriptionStatus}
+                env={env.app.environment}
+                sandbox_mode={env.app.sandbox_mode}
+            >
+                <ApplyInternalRedirect orgId={orgId} />
+                {props.children}
+                {build === "saas" && (
+                    <SubscriptionViolation
+                        canViewBilling={canViewPrimaryBilling}
+                        billingHref={primaryOrgBillingHref}
+                    />
+                )}
 
-            <SetLastOrgCookie orgId={orgId} />
-        </SubscriptionStatusProvider>
+                <SetLastOrgCookie orgId={orgId} />
+            </SubscriptionStatusProvider>
+        </NextIntlClientProvider>
     );
 }
