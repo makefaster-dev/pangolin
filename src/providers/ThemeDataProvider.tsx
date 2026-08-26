@@ -38,7 +38,10 @@ export default function ThemeDataProvider({
         }
     }, [theme]);
 
-    if (!isMounted) {
+    // Only gate rendering when custom branding colors have to be applied
+    // before first paint; otherwise let the server-rendered content show
+    // immediately instead of blanking the page until hydration.
+    if (colors && !isMounted) {
         return null;
     }
 
