@@ -55,7 +55,10 @@ const monaSans = localFont({
             style: "normal"
         }
     ],
-    display: "swap"
+    display: "swap",
+    // The fonts swap in when ready; preloading all weights ahead of the
+    // render-critical CSS, JS and the LCP image only delays first paint.
+    preload: false
 });
 
 const fontClassName = monaSans.className;
