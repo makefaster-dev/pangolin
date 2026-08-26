@@ -14,6 +14,9 @@ import { adminNavSections } from "../navigation";
 import { pullEnv } from "@app/lib/pullEnv";
 import SubscriptionStatusProvider from "@app/providers/SubscriptionStatusProvider";
 import { build } from "@server/build";
+// The root layout only ships the public routes' translation entries to the
+// client; this segment re-provides the full catalog for its client components.
+import { NextIntlClientProvider } from "next-intl";
 
 export const dynamic = "force-dynamic";
 
@@ -57,16 +60,18 @@ export default async function AdminLayout(props: LayoutProps) {
     } catch (e) {}
 
     return (
-        <UserProvider user={user}>
-            <SubscriptionStatusProvider
-                subscriptionStatus={null}
-                env={env.app.environment}
-                sandbox_mode={env.app.sandbox_mode}
-            >
-                <Layout orgs={orgs} navItems={adminNavSections(env)}>
-                    {props.children}
-                </Layout>
-            </SubscriptionStatusProvider>
-        </UserProvider>
+        <NextIntlClientProvider>
+            <UserProvider user={user}>
+                <SubscriptionStatusProvider
+                    subscriptionStatus={null}
+                    env={env.app.environment}
+                    sandbox_mode={env.app.sandbox_mode}
+                >
+                    <Layout orgs={orgs} navItems={adminNavSections(env)}>
+                        {props.children}
+                    </Layout>
+                </SubscriptionStatusProvider>
+            </UserProvider>
+        </NextIntlClientProvider>
     );
 }

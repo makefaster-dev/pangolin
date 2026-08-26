@@ -14,7 +14,8 @@ import { GetLicenseStatusResponse } from "@server/routers/license/types";
 import LicenseViolation from "@app/components/LicenseViolation";
 import { cache } from "react";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getMessages } from "next-intl/server";
+import publicClientMessageKeys from "./publicClientMessageKeys.json";
 import { Toaster } from "@app/components/ui/toaster";
 import { build } from "@server/build";
 import { TopLoader } from "@app/components/Toploader";
@@ -70,6 +71,16 @@ export default async function RootLayout({
 }>) {
     const env = pullEnv();
     const locale = await getLocale();
+    // Ship only the translation entries the public routes' client components
+    // can reference (see generatePublicClientMessageKeys.mjs) instead of the
+    // whole catalog; the authenticated segments (admin, [orgId], setup)
+    // provide the full catalog through their own layouts.
+    const allMessages = await getMessages();
+    const clientMessages = Object.fromEntries(
+        publicClientMessageKeys
+            .filter((key) => key in allMessages)
+            .map((key) => [key, allMessages[key]])
+    );
 
     // const supporterData = {
     //     visible: true
@@ -117,7 +128,7 @@ export default async function RootLayout({
                     />
                 )*/}
                 <ViewportHeightFix />
-                <NextIntlClientProvider>
+                <NextIntlClientProvider messages={clientMessages}>
                     <ThemeProvider
                         attribute="class"
                         defaultTheme="system"

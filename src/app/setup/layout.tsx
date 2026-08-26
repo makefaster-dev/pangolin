@@ -1,5 +1,8 @@
 import { Layout } from "@app/components/Layout";
 import ProfileIcon from "@app/components/ProfileIcon";
+// The root layout only ships the public routes' translation entries to the
+// client; this segment re-provides the full catalog for its client components.
+import { NextIntlClientProvider } from "next-intl";
 import { verifySession } from "@app/lib/auth/verifySession";
 import { pullEnv } from "@app/lib/pullEnv";
 import UserProvider from "@app/providers/UserProvider";
@@ -51,7 +54,7 @@ export default async function SetupLayout({
     } catch (e) {}
 
     return (
-        <>
+        <NextIntlClientProvider>
             <UserProvider user={user}>
                 <Layout navItems={[]} orgs={orgs}>
                     <div className="w-full max-w-2xl mx-auto md:mt-32 mt-4">
@@ -59,6 +62,6 @@ export default async function SetupLayout({
                     </div>
                 </Layout>
             </UserProvider>
-        </>
+        </NextIntlClientProvider>
     );
 }
